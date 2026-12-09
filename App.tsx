@@ -1,11 +1,19 @@
 import { BarcodeScanningResult, CameraView, CameraType, useCameraPermissions } from 'expo-camera';
 import { useState } from 'react';
-import { Button, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Button, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+
+
+interface ProductResponse {
+  status: number;
+  product?: { product_name?: string; brands?: string};
+}
 
 export default function App() {
   const [facing, setFacing] = useState<CameraType>('back');
   const [permission, requestPermission] = useCameraPermissions();
   const [barcode, setBarcode] = useState<string | null>(null)
+  const [productName, setProductName] = useState<string | null>(null)
+  const [loading, setLoading] = useState<boolean>(false)
 
   if (!permission) {
     // Camera permissions are still loading.
@@ -26,8 +34,26 @@ export default function App() {
     setFacing(current => (current === 'back' ? 'front' : 'back'));
   }
 
-  function barScan(scanResult: BarcodeScanningResult) {
+  async function barScan(scanResult: BarcodeScanningResult) {
     setBarcode(scanResult.data);
+    setLoading(true);
+    try{
+      const response = await fetch(`https://world.openfoodfacts.org/api/v2/product/${scanResult.data}.json?fields=product_name,brands`);
+      const json: ProductResponse = await response.json();
+      if (json.status === 1) {
+        setProductName(json.product?.product_name ?? "Nimetön tuote");
+      }
+      else {
+        setProductName("Tuotetta ei löytynyt");
+      }
+    }
+    catch (error) {
+      setProductName("haku epäonnistui");
+      console.error(error);
+    }
+    finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -44,7 +70,9 @@ export default function App() {
       <View style={styles.resultContainer}>
         <Text style={styles.text}>Barcode</Text>
         <Text style={styles.text}>{barcode}</Text>
-        <Button title="Scan again" onPress={() => setBarcode(null)} />
+        {loading &&  <ActivityIndicator size="large" color="#007AFF" />}
+        {productName != null && <Text style={styles.text}>{productName}</Text>}
+        <Button title="Scan again" onPress={() => {setBarcode(null); setProductName(null)}} />
       </View>
     )}
     </View>
