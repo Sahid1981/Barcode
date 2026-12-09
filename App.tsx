@@ -42,7 +42,8 @@ export default function App() {
       </View>
     {barcode != null && ( 
       <View style={styles.resultContainer}>
-        <Text style={styles.text}>Barcode: {barcode} </Text>
+        <Text style={styles.text}>Barcode</Text>
+        <Text style={styles.text}>{barcode}</Text>
         <Button title="Scan again" onPress={() => setBarcode(null)} />
       </View>
     )}
@@ -64,18 +65,19 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     position: 'absolute',
-    flexDirection: 'row',
     backgroundColor: 'transparent',
     width: '100%',
-    paddingHorizontal: 60,
+    top: 40,
   },
   resultContainer: {
+    alignItems: 'center',
     position: 'absolute',
     bottom: 64,
-    flexDirection: 'row',
-    backgroundColor: 'transparent',
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
     width: '100%',
     paddingHorizontal: 64,
+    paddingVertical: 10,
+    gap: 8
   },
   button: {
     flex: 1,
